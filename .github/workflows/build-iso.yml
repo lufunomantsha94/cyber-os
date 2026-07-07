@@ -1,1 +1,64 @@
+name: Build Cyber-OS ISO
 
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: 'Build type'
+        required: true
+        default: 'standard'
+        type: choice
+        options:
+          - standard
+          - minimal
+
+jobs:
+  build-iso:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y live-build git curl wget
+
+      - name: Prepare build environment
+        run: |
+          cd cyber-os
+          chmod +x scripts/build.sh scripts/install.sh
+          chmod +x ai-layer/autorecon/autorecon.py
+          chmod +x ai-layer/assistant/terminal_assistant.py
+          chmod +x build/config/hooks/normal/0010-cyber-os-config.hook.chroot
+
+      - name: Build ISO
+        run: |
+          cd cyber-os
+          sudo ./scripts/build.sh
+        timeout-minutes: 90
+
+      - name: Check ISO output
+        run: |
+          ls -lah cyber-os/out/*.iso 2>/dev/null || echo "No ISO found"
+          ls -lah cyber-os/out/ 2>/dev/null || echo "Output directory empty"
+
+      - name: Upload ISO artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cyber-os-iso
+          path: cyber-os/out/*.iso
+          retention-days: 5
+
+      - name: Upload build logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs
+          path: cyber-os/build/config/.build/
+          retention-days: 5
