@@ -1,0 +1,132 @@
+#!/bin/bash
+# Cyber-OS live-build hook: 0010-cyber-os-config.hook.chroot
+# This hook runs inside the chroot during ISO build
+
+set -e
+
+echo "[*] Configuring Cyber-OS..."
+
+# Create Cyber-OS branding
+cat > /etc/os-release << 'EOF'
+PRETTY_NAME="Cyber-OS 1.0 (Bookworm)"
+NAME="Cyber-OS"
+VERSION_ID="1.0"
+VERSION="1.0 (Genesis)"
+ID=cyberos
+ID_LIKE=debian
+HOME_URL="https://cyber-os.dev"
+SUPPORT_URL="https://github.com/cyber-os/cyber-os"
+BUG_REPORT_URL="https://github.com/cyber-os/cyber-os/issues"
+EOF
+
+# Configure default user
+USERNAME="cyber"
+PASSWORD="cyber"
+useradd -m -s /bin/zsh -G sudo,audio,video,netdev,wireshark "$USERNAME"
+echo "$USERNAME:$PASSWORD" | chpasswd
+
+# Configure sudo (no password for cyber user in live mode)
+echo "$USERNAME ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/cyber
+chmod 440 /etc/sudoers.d/cyber
+
+# Configure zsh as default with Oh-My-Zsh style
+chsh -s /bin/zsh "$USERNAME"
+
+# Install Powerlevel10k-like prompt (simplified)
+cat > /home/$USERNAME/.zshrc << 'ZSHRC'
+# Cyber-OS Zsh Configuration
+export PATH="$HOME/.local/bin:$HOME/go/bin:$PATH"
+export EDITOR=vim
+
+# History
+HISTSIZE=10000
+SAVEHIST=10000
+HISTFILE=~/.zsh_history
+setopt SHARE_HISTORY
+setopt HIST_IGNORE_DUPS
+
+# Completion
+autoload -U compinit
+compinit
+zstyle ':completion:*' menu select
+
+# Aliases
+alias ll='ls -la --color=auto'
+alias l='ls -la --color=auto'
+alias ..='cd ..'
+alias ...='cd ../..'
+alias grep='grep --color=auto'
+alias ip='ip -color=auto'
+alias cat='batcat --paging=never'
+alias ports='sudo ss -tuln'
+alias myip='curl -s ipinfo.io/ip'
+
+# Cyber-OS custom functions
+autorecon() {
+    python3 /opt/cyber-os/ai-layer/autorecon/autorecon.py "$@"
+}
+
+cyber-ai() {
+    python3 /opt/cyber-os/ai-layer/assistant/terminal_assistant.py "$@"
+}
+
+# Prompt
+PROMPT='%F{cyan}┌──(%F{green}%n@%m%F{cyan})-[%F{white}%~%F{cyan}]
+└─%F{green}$%f '
+
+# Launch greeting
+echo ""
+neofetch
+ZSHRC
+
+chown -R "$USERNAME:$USERNAME" /home/$USERNAME
+
+# Configure LightDM autologin for live session
+mkdir -p /etc/lightdm/lightdm.conf.d
+cat > /etc/lightdm/lightdm.conf.d/90-cyber-os.conf << 'EOF'
+[Seat:*]
+autologin-user=cyber
+autologin-user-timeout=0
+user-session=xfce
+EOF
+
+# Configure XFCE defaults (or COSMIC when available)
+mkdir -p /etc/xdg/xfce4/xfconf/xfce-perchannel-xml
+cat > /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml << 'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfce4-desktop" version="1.0">
+  <property name="backdrop" type="empty">
+    <property name="screen0" type="empty">
+      <property name="monitors" type="empty">
+        <property name="monitor0" type="empty">
+          <property name="workspace0" type="empty">
+            <property name="color-style" type="int" value="0"/>
+            <property name="image-style" type="int" value="5"/>
+            <property name="last-image" type="string" value="/usr/share/backgrounds/cyber-os/cyber-os-dark.jpg"/>
+          </property>
+        </property>
+      </property>
+    </property>
+  </property>
+</channel>
+EOF
+
+# Create Cyber-OS directories
+mkdir -p /opt/cyber-os/{tools,reports,wordlists}
+mkdir -p /opt/cyber-os/ai-layer/{autorecon,report-engine,assistant,models}
+chown -R "$USERNAME:$USERNAME" /opt/cyber-os
+
+# Setup wordlists
+ln -s /usr/share/wordlists /opt/cyber-os/wordlists/debian 2>/dev/null || true
+
+# Configure Ollama to start on boot (if installed)
+if command -v ollama &> /dev/null; then
+    systemctl enable ollama.service 2>/dev/null || true
+fi
+
+# Configure Kitty as default terminal
+if command -v kitty &> /dev/null; then
+    update-alternatives --set x-terminal-emulator /usr/bin/kitty
+fi
+
+echo "[*] Cyber-OS configuration complete."

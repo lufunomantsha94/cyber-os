@@ -1,0 +1,318 @@
+{
+  "version": "1.0.0",
+  "last_updated": "2025-07-07",
+  "tool_count": 48,
+  "categories": {
+    "reconnaissance": {
+      "description": "Information gathering and target discovery",
+      "tools": [
+        {
+          "name": "nmap",
+          "version": "7.95+",
+          "source": "debian",
+          "priority": "essential",
+          "replaces": ["masscan", "unicornscan"],
+          "rationale": "Gold standard port scanner. NSE scripts cover most use cases."
+        },
+        {
+          "name": "amass",
+          "version": "4.2+",
+          "source": "github",
+          "priority": "essential",
+          "replaces": ["sublist3r", "subfinder"],
+          "rationale": "Most comprehensive subdomain enumeration. Active + passive."
+        },
+        {
+          "name": "theHarvester",
+          "version": "latest",
+          "source": "github",
+          "priority": "essential",
+          "rationale": "OSINT email/username/harvesting from multiple sources."
+        },
+        {
+          "name": "sherlock",
+          "version": "latest",
+          "source": "github",
+          "priority": "recommended",
+          "rationale": "Username enumeration across 400+ social platforms."
+        },
+        {
+          "name": "httpx",
+          "version": "1.6+",
+          "source": "github",
+          "priority": "essential",
+          "replaces": ["httprobe"],
+          "rationale": "Fast, multi-threaded HTTP prober with rich output."
+        }
+      ]
+    },
+    "web_app": {
+      "description": "Web application security testing",
+      "tools": [
+        {
+          "name": "burpsuite",
+          "version": "community",
+          "source": "custom",
+          "priority": "essential",
+          "rationale": "Industry standard web proxy. Community edition is free."
+        },
+        {
+          "name": "nuclei",
+          "version": "3.3+",
+          "source": "github",
+          "priority": "essential",
+          "replaces": ["nikto", "dirb"],
+          "rationale": "Fast template-based vulnerability scanner. 10,000+ community templates."
+        },
+        {
+          "name": "ffuf",
+          "version": "2.1+",
+          "source": "github",
+          "priority": "essential",
+          "replaces": ["gobuster", "dirbuster"],
+          "rationale": "Fast web fuzzer. Multi-threaded, supports recursion, POST fuzzing."
+        },
+        {
+          "name": "sqlmap",
+          "version": "1.8+",
+          "source": "debian",
+          "priority": "essential",
+          "rationale": "Best automated SQL injection tool. Still actively maintained."
+        },
+        {
+          "name": "gau",
+          "version": "latest",
+          "source": "github",
+          "priority": "recommended",
+          "rationale": "GetAllUrls - fetches known URLs from multiple sources (Wayback, CommonCrawl)."
+        }
+      ]
+    },
+    "network": {
+      "description": "Network traffic analysis and protocol testing",
+      "tools": [
+        {
+          "name": "wireshark",
+          "version": "4.2+",
+          "source": "debian",
+          "priority": "essential",
+          "rationale": "Standard packet analyzer. GUI + tshark CLI."
+        },
+        {
+          "name": "tcpdump",
+          "version": "latest",
+          "source": "debian",
+          "priority": "essential",
+          "rationale": "Lightweight CLI packet capture. Essential for remote boxes."
+        },
+        {
+          "name": "mitmproxy",
+          "version": "latest",
+          "source": "debian",
+          "priority": "recommended",
+          "rationale": "Modern interactive HTTPS proxy. Python-based, extensible."
+        }
+      ]
+    },
+    "wireless": {
+      "description": "Wi-Fi and RF security testing",
+      "tools": [
+        {
+          "name": "aircrack-ng",
+          "version": "1.7+",
+          "source": "debian",
+          "priority": "essential",
+          "rationale": "Complete Wi-Fi security suite. WEP/WPA cracking, packet injection."
+        },
+        {
+          "name": "wifite",
+          "version": "latest",
+          "source": "github",
+          "priority": "recommended",
+          "rationale": "Automated Wi-Fi auditor. Wraps aircrack-ng, reaver, etc."
+        }
+      ]
+    },
+    "exploitation": {
+      "description": "Vulnerability exploitation frameworks",
+      "tools": [
+        {
+          "name": "metasploit-framework",
+          "version": "latest",
+          "source": "custom",
+          "priority": "essential",
+          "rationale": "Largest exploit database. Still the reference for PoC development."
+        },
+        {
+          "name": "sliver",
+          "version": "1.5+",
+          "source": "github",
+          "priority": "essential",
+          "replaces": ["cobalt-strike"],
+          "rationale": "Modern C2 framework. Cross-platform, actively maintained, open-source."
+        },
+        {
+          "name": "searchsploit",
+          "version": "latest",
+          "source": "debian",
+          "priority": "essential",
+          "rationale": "Local exploit-db search. Works offline."
+        }
+      ]
+    },
+    "post_exploitation": {
+      "description": "Privilege escalation and lateral movement",
+      "tools": [
+        {
+          "name": "bloodhound",
+          "version": "latest",
+          "source": "github",
+          "priority": "essential",
+          "rationale": "Active Directory attack path analysis. Essential for red team."
+        },
+        {
+          "name": "linpeas",
+          "version": "latest",
+          "source": "github",
+          "priority": "essential",
+          "rationale": "Linux privilege escalation enumeration. Comprehensive and fast."
+        },
+        {
+          "name": "winpeas",
+          "version": "latest",
+          "source": "github",
+          "priority": "recommended",
+          "rationale": "Windows equivalent of linpeas."
+        }
+      ]
+    },
+    "reverse_engineering": {
+      "description": "Binary analysis and reverse engineering",
+      "tools": [
+        {
+          "name": "ghidra",
+          "version": "11.1+",
+          "source": "custom",
+          "priority": "essential",
+          "replaces": ["ida-free"],
+          "rationale": "NSA's open-source RE suite. Decompiler, debugger, analyzer."
+        },
+        {
+          "name": "radare2",
+          "version": "5.9+",
+          "source": "debian",
+          "priority": "recommended",
+          "rationale": "Command-line reverse engineering framework. Lightweight alternative."
+        }
+      ]
+    },
+    "forensics": {
+      "description": "Digital forensics and incident response",
+      "tools": [
+        {
+          "name": "autopsy",
+          "version": "latest",
+          "source": "custom",
+          "priority": "recommended",
+          "rationale": "GUI forensics platform. Timeline analysis, file recovery."
+        },
+        {
+          "name": "volatility3",
+          "version": "latest",
+          "source": "github",
+          "priority": "essential",
+          "replaces": ["volatility2"],
+          "rationale": "Memory forensics. Python 3, actively maintained."
+        }
+      ]
+    },
+    "cryptography": {
+      "description": "Cryptographic analysis and password cracking",
+      "tools": [
+        {
+          "name": "hashcat",
+          "version": "6.2+",
+          "source": "debian",
+          "priority": "essential",
+          "rationale": "GPU-accelerated password cracking. Fastest available."
+        },
+        {
+          "name": "john",
+          "version": "latest",
+          "source": "debian",
+          "priority": "recommended",
+          "rationale": "CPU-based password cracking. Good for CPU-only systems."
+        }
+      ]
+    },
+    "osint": {
+      "description": "Open-source intelligence gathering",
+      "tools": [
+        {
+          "name": "holehe",
+          "version": "latest",
+          "source": "github",
+          "priority": "recommended",
+          "rationale": "Email-to-platform registration checker."
+        }
+      ]
+    },
+    "reporting": {
+      "description": "Documentation and report generation",
+      "tools": [
+        {
+          "name": "obsidian",
+          "version": "latest",
+          "source": "custom",
+          "priority": "recommended",
+          "rationale": "Markdown-based note taking. Great for pentest reporting."
+        }
+      ]
+    }
+  },
+  "dropped_tools": {
+    "description": "Tools intentionally excluded and why",
+    "list": [
+      {
+        "name": "nikto",
+        "replaced_by": "nuclei",
+        "reason": "Slower, fewer signatures, less actively maintained."
+      },
+      {
+        "name": "dirb",
+        "replaced_by": "ffuf",
+        "reason": "No multi-threading, no recursion, outdated."
+      },
+      {
+        "name": "gobuster",
+        "replaced_by": "ffuf",
+        "reason": "ffuf is faster and more flexible."
+      },
+      {
+        "name": "armitage",
+        "replaced_by": "metasploit console",
+        "reason": "Unmaintained, Java bloat, no longer needed."
+      },
+      {
+        "name": "fern-wifi-cracker",
+        "replaced_by": "wifite",
+        "reason": "Heavy PyQt GUI, unmaintained."
+      },
+      {
+        "name": "maltego",
+        "replaced_by": "theHarvester + sherlock",
+        "reason": "Proprietary, heavy, requires license."
+      },
+      {
+        "name": "etherape",
+        "replaced_by": "wireshark",
+        "reason": "Unmaintained, GTK2 bloat."
+      },
+      {
+        "name": "volatility2",
+        "replaced_by": "volatility3",
+        "reason": "Python 2 EOL, no longer maintained."
+      }
+    ]
+  }
+}
